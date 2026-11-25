@@ -1,0 +1,26 @@
+# Editor
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Machine-specific config (absolute local paths)
+configs/datasets.yaml
+
+# Data and outputs (never commit point clouds or results)
+output/
+results/
+*.ply
+*.las
+*.laz
+*.npy
+*.pth
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
