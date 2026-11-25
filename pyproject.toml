@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "pcseg"
 version = "0.1.0"
 requires-python = ">=3.10"
-dependencies = ["numpy", "scipy", "pyyaml", "shapely>=2", "pyshp", "plyfile","open3d>=0.18"]
+dependencies = ["numpy", "scipy", "pyyaml", "shapely>=2", "pyshp", "plyfile","open3d>=0.18", "matplotlib"]
 
 [tool.setuptools]
 packages = ["pcseg", "pcseg.tools"]
