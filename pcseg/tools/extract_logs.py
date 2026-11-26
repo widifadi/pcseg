@@ -3,6 +3,7 @@
 import argparse
 import csv
 import re
+from datetime import datetime
 from pathlib import Path
 
 N = r"(\d+\.\d+)"  # a decimal number (avoids the trailing "." in Pointcept logs)
@@ -37,6 +38,50 @@ def parse_log(log):
     return rounds, test
 
 
+STAMP = re.compile(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)]")
+ITER_TIME = re.compile(rf"Train: \[\d+/\d+\]\[\d+/\d+\].*?Batch {N}")
+MARKS = {
+    "Start Training": "train_start",
+    "Start Evaluation (Segmentation)": "val_start",
+    "Currently Best mIoU": "val_end",
+    "Start Precise Evaluation": "test_start",
+    "End Evaluation": "test_end",
+}
+
+
+def parse_time(lines):
+    """Hours spent on training, per-round validation and final test, from the log timestamps."""
+    t, val_s, iters = {}, 0.0, []
+    for line in lines:
+        if not (m := STAMP.match(line)):
+            continue
+        now = datetime.strptime(m[1], "%Y-%m-%d %H:%M:%S")
+        for key, name in MARKS.items():
+            if key in line:
+                if name == "val_end":
+                    if "val_start" in t:
+                        val_s += (now - t.pop("val_start")).total_seconds()
+                    else:
+                        t[name] = now
+        if m := ITER_TIME.search(line):
+            iters.append(float(m[1]))
+
+    def hours(a, b):
+        return (
+            round((t[b] - t[a]).total_seconds() / 3600, 3)
+            if a in t and b in t
+            else None
+        )
+
+    total = hours("train_start", "test_start")
+    return {
+        "train_h": round(total - val_s / 3600, 3) if total is not None else None,
+        "val_h": round(val_s / 3600, 3),
+        "test_h": hours("test_start", "test_end"),
+        "s_per_iter": round(sum(iters) / len(iters), 2) if iters else None,
+    }
+
+
 def write_csv(path, rows):
     """Write a list of dicts as CSV (columns = union of keys, in first-seen order)."""
     cols = list(dict.fromkeys(k for r in rows for k in r))
@@ -61,6 +106,7 @@ def main():
     for log in sorted(Path(args.exp_root).glob("*/train.log")):
         exp = log.parent
         rounds, test = parse_log(log)
+        times = parse_time(log.read_text(encoding="utf-8", errors="ignore").splitlines())
         if rounds:
             write_csv(exp / "rounds.csv", rounds)
         if test is None:
@@ -77,13 +123,12 @@ def main():
                 "exp": exp.name,
                 "rounds": len(rounds),
                 "last_loss": rounds[-1]["loss"] if rounds else None,
+                **times,
                 **test,
             }
         )
-        print(
-            f"{exp.name}: {len(rounds)} rounds, test mIoU {test['mIoU']:.4f} \
-                (present classes {test['mIoU_present']:.4f})"
-        )
+        print(f"{exp.name}: {len(rounds)} rounds, test mIoU {test['mIoU']:.4f} \
+                (present classes {test['mIoU_present']:.4f})")
 
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     write_csv(args.out, summary)
