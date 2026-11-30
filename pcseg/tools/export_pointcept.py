@@ -7,6 +7,7 @@ import numpy as np
 
 from pcseg.io_ply import write_ply
 
+
 def scene_to_array(scene_dir, pred_file=None):
     """Read coord/color/normal/segment(.npy) of one scene (+ pred) as a structured array."""
     coord = np.load(scene_dir / "coord.npy")
@@ -29,25 +30,51 @@ def scene_to_array(scene_dir, pred_file=None):
 
 def main():
     """Write <out>/<split>/<scene>.ply per input scene, or <out>/<scene>_pred.ply per prediction."""
-    ap = argparse.ArgumentParser(description="Convert Pointcept scenes/predictions to PLY.")
-    ap.add_argument("--root", required=True, help="pointcept folder with train/val/test")
-    ap.add_argument("--result", default=None, help="exp/.../result with *_pred.npy (optional)")
-    ap.add_argument("--split", default="test", help="split the predictions belong to")
+    ap = argparse.ArgumentParser(
+        description="Convert Pointcept scenes/predictions to PLY."
+    )
+    ap.add_argument(
+        "--root", required=True, help="pointcept folder with train/val/test"
+    )
+    ap.add_argument(
+        "--result",
+        default=None,
+        nargs="+",
+        help="exp/.../result with *_pred.npy (optional)",
+    )
+    ap.add_argument(
+        "--merge",
+        default=None,
+        help="write all predictions into one PLY instead of one per scene",
+    )
     ap.add_argument("--out", required=True, help="output folder")
     args = ap.parse_args()
 
     root, out = Path(args.root), Path(args.out)
     if args.result:  # outputs: one PLY per prediction, with label + pred
         jobs = [
-            (root / args.split / f.name.removesuffix("_pred.npy"), f, out / f"{f.stem}.ply")
-            for f in sorted(Path(args.result).glob("*_pred.npy"))
+            (
+                next(root.glob(f"*/{f.name.removesuffix('_pred.npy')}")),
+                f,
+                out / f"{f.stem}.ply",
+            )
+            for res in args.result
+            for f in sorted(Path(res).glob("*_pred.npy"))
         ]
     else:  # inputs: one PLY per scene folder, in every split
         jobs = [
             (d, None, out / split / f"{d.name}.ply")
-            for split in ("train", "val", "test") if (root / split).is_dir()
+            for split in ("train", "val", "test")
+            if (root / split).is_dir()
             for d in sorted(p for p in (root / split).iterdir() if p.is_dir())
         ]
+
+    if args.merge:
+        arr = np.concatenate([scene_to_array(s, p) for s, p, _ in jobs])
+        out.mkdir(parents=True, exist_ok=True)
+        write_ply(out / args.merge, arr)
+        print(f"{out / args.merge} ({len(arr):,d} pts from {len(jobs)} scenes)")
+        return
 
     for scene_dir, pred_file, ply in jobs:
         arr = scene_to_array(scene_dir, pred_file)

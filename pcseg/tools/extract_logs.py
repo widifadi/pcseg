@@ -38,7 +38,7 @@ def parse_log(log):
     return rounds, test
 
 
-STAMP = re.compile(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)]")
+STAMP = re.compile(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)")
 ITER_TIME = re.compile(rf"Train: \[\d+/\d+\]\[\d+/\d+\].*?Batch {N}")
 MARKS = {
     "Start Training": "train_start",
@@ -61,8 +61,8 @@ def parse_time(lines):
                 if name == "val_end":
                     if "val_start" in t:
                         val_s += (now - t.pop("val_start")).total_seconds()
-                    else:
-                        t[name] = now
+                else:
+                    t[name] = now
         if m := ITER_TIME.search(line):
             iters.append(float(m[1]))
 
@@ -80,6 +80,16 @@ def parse_time(lines):
         "test_h": hours("test_start", "test_end"),
         "s_per_iter": round(sum(iters) / len(iters), 2) if iters else None,
     }
+
+
+def log_hours(lines):
+    """Hours from the first to the last timestamped line (a standalone test.log)."""
+    stamps = [
+        datetime.strptime(m[1], "%Y-%m-%d %H:%M:%S")
+        for line in lines
+        if (m := STAMP.match(line))
+    ]
+    return round((stamps[-1] - stamps[0]).total_seconds() / 3600, 3) if stamps else None
 
 
 def write_csv(path, rows):
@@ -106,7 +116,16 @@ def main():
     for log in sorted(Path(args.exp_root).glob("*/train.log")):
         exp = log.parent
         rounds, test = parse_log(log)
-        times = parse_time(log.read_text(encoding="utf-8", errors="ignore").splitlines())
+        times = parse_time(
+            log.read_text(encoding="utf-8", errors="ignore").splitlines()
+        )
+        te_log = exp / "train_eval" / "test.log"
+        if te_log.exists():
+            _, te = parse_log(te_log)
+            times["train_eval_h"] = log_hours(
+                te_log.read_text(encoding="utf-8", errors="ignore").splitlines()
+            )
+            times["train_mIoU"] = te["mIoU"] if te else None
         if rounds:
             write_csv(exp / "rounds.csv", rounds)
         if test is None:

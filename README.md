@@ -73,7 +73,7 @@ python -m pcseg.tools.add_normals     --root <out_dir>/pointcept   # only if the
 
 ```bash
 python -m pcseg.tools.export_pointcept --root <out_dir>/pointcept --out <out_dir>/check_prep/ply_input
-python -m pcseg.tools.export_pointcept --root <out_dir>/pointcept --result <exp>/result --out <out_dir>/check_prep/ply_pred
+python -m pcseg.tools.export_pointcept --root <out_dir>/pointcept --result <exp>/result <exp>/train_eval/result --merge full.ply --out <out_dir>/check_prep/ply_pred
 ```
 One PLY per scene (or per prediction, with `label` and `pred` fields), for CloudCompare.
 

@@ -1,0 +1,29 @@
+@echo off
+rem Export predictions (test tiles + training scene) to PLY, metric PLYs and confusion matrices. Run inside the pcseg env.
+cd /d D:\wfadilah01\Softwares\pcseg
+set PC=D:\wfadilah01\Softwares\Pointcept\exp\mydata
+set PREP=D:\wfadilah01\data\pcseg\output\preparations
+set TAG=v1
+
+python -m pcseg.tools.extract_logs --exp_root %PC% --out results\summary.csv
+call :run ptv3-sitinggil sitinggil_3D_2025
+call :run ptv3-stras_lidar stras_3D_2022_lidar
+call :run ptv3-stras_mvs stras_3D_2022_mvs
+call :run sonata-sitinggil sitinggil_3D_2025
+call :run sonata-stras_lidar stras_3D_2022_lidar
+call :run sonata-stras_mvs stras_3D_2022_mvs
+echo ===== all exports finished =====
+goto :eof
+
+:run
+set EXP=%PC%\semseg-%1-%TAG%
+set ROOT=%PREP%\%2\pointcept
+set OUT=%PREP%\%2\check_prep\pred_%TAG%\%1
+echo ===== %1 =====
+python -m pcseg.tools.export_pointcept --root %ROOT% --result %EXP%\result --out %OUT%\test
+python -m pcseg.tools.export_pointcept --root %ROOT% --result %EXP%\train_eval\result --out %OUT%\train
+python -m pcseg.tools.export_pointcept --root %ROOT% --result %EXP%\result %EXP%\train_eval\result --merge %1_full.ply --out %OUT%
+python -m pcseg.tools.export_metric --dataset %2 --result %EXP%\result %EXP%\train_eval\result --out results\metric_%TAG%\%1
+python -m pcseg.tools.confusion --exp %EXP%
+python -m pcseg.tools.confusion --exp %EXP%\train_eval --split train
+goto :eof
