@@ -6,8 +6,8 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from pcseg.io_ply import open_labeled_ply, write_ply
-from pcseg.labels import CLASSES, IGNORE, label_summary
+from pcseg.io.ply import open_labeled_ply, write_ply
+from pcseg.core.labels import CLASSES, IGNORE, label_summary
 
 
 def main():

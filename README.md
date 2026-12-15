@@ -27,7 +27,7 @@ conda create -n pcseg python=3.10
 conda activate pcseg
 pip install -e .
 ```
-Pointcept needs its own environment, see the Pointcept README. `pcseg.tools.check_pointcept_env` is a
+Pointcept needs its own environment, see the Pointcept README. `pcseg.check_pointcept_env` is a
 smoke test for that environment.
 
 ## Configuration
@@ -61,10 +61,10 @@ All commands run from the repository root.
 **1. Data preparation** (pcseg env)
 
 ```bash
-python -m pcseg.tools.transfer_labels --dataset my_site    # -> <out_dir>/labeled_local.ply
-python -m pcseg.tools.clean_labeled   --dataset my_site    # -> <out_dir>/labeled_clean.ply
-python -m pcseg.tools.split_train     --dataset my_site    # -> <out_dir>/pointcept/{train,test}/<scene>/*.npy
-python -m pcseg.tools.add_normals     --root <out_dir>/pointcept   # only if the data has no normals (e.g. LiDAR)
+python -m pcseg.prep.transfer_labels --dataset my_site    # -> <out_dir>/labeled_local.ply
+python -m pcseg.prep.clean_labeled   --dataset my_site    # -> <out_dir>/labeled_clean.ply
+python -m pcseg.prep.split_train     --dataset my_site    # -> <out_dir>/pointcept/{train,test}/<scene>/*.npy
+python -m pcseg.prep.add_normals     --root <out_dir>/pointcept   # only if the data has no normals (e.g. LiDAR)
 ```
 `clean_labeled` also accepts a manually corrected CloudCompare export (`--input`).
 `split_train` deletes and rewrites `<out_dir>/pointcept`, so run `add_normals` again after it.
@@ -72,8 +72,8 @@ python -m pcseg.tools.add_normals     --root <out_dir>/pointcept   # only if the
 **2. Inspection** (optional)
 
 ```bash
-python -m pcseg.tools.export_pointcept --root <out_dir>/pointcept --out <out_dir>/check_prep/ply_input
-python -m pcseg.tools.export_pointcept --root <out_dir>/pointcept --result <exp>/result <exp>/train_eval/result --merge full.ply --out <out_dir>/check_prep/ply_pred
+python -m pcseg.results.export_pointcept --root <out_dir>/pointcept --out <out_dir>/check_prep/ply_input
+python -m pcseg.results.export_pointcept --root <out_dir>/pointcept --result <exp>/result <exp>/train_eval/result --merge full.ply --out <out_dir>/check_prep/ply_pred
 ```
 One PLY per scene (or per prediction, with `label` and `pred` fields), for CloudCompare.
 
@@ -87,8 +87,8 @@ exists in `Pointcept/exp/mydata/`.
 **4. Results**
 
 ```bash
-python -m pcseg.tools.extract_logs  --exp_root <Pointcept>/exp/mydata --out results/summary.csv
-python -m pcseg.tools.export_metric --dataset my_site --result <exp>/result [<exp>/train_eval/result] --out results/metric/<model>_<site>
+python -m pcseg.results.extract_logs  --exp_root <Pointcept>/exp/mydata --out results/summary.csv
+python -m pcseg.results.export_metric --dataset my_site --result <exp>/result [<exp>/train_eval/result] --out results/metric/<model>_<site>
 ```
 - `extract_logs` writes `<exp>/rounds.csv` (loss and per-class IoU per evaluation round) and one summary
   row per run with the final point-wise test IoU. `mIoU_present` averages only classes present in the test data.

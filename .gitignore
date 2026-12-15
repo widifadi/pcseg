@@ -12,8 +12,8 @@ dist/
 configs/datasets.yaml
 
 # Data and outputs (never commit point clouds or results)
-output/
-results/
+/output/
+/results/
 *.ply
 *.las
 *.laz

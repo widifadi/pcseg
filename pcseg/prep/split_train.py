@@ -7,10 +7,10 @@ import shutil
 import numpy as np
 import yaml
 
-from pcseg.io_ply import open_ply
-from pcseg.labels import CLASSES, label_summary
-from pcseg.split import inside_region, load_region, tile_indices, save_pointcept_scene
-from pcseg.transfer import load_offset
+from pcseg.io.ply import open_ply
+from pcseg.core.labels import CLASSES, label_summary
+from pcseg.core.split import inside_region, load_region, tile_indices, save_pointcept_scene
+from pcseg.core.transfer import load_offset
 
 
 def main():

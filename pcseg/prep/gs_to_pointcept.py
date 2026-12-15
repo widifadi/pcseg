@@ -10,9 +10,9 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from pcseg.io_ply import open_ply
-from pcseg.split import inside_region, load_region, tile_indices
-from pcseg.transfer import load_offset
+from pcseg.io.ply import open_ply
+from pcseg.core.split import inside_region, load_region, tile_indices
+from pcseg.core.transfer import load_offset
 
 # 1 / (2*sqrt(pi)), degree-0 SH basis; rgb = 0.5 + SH_C0 * f_dc (3DGS sh_utils.py)
 SH_C0 = 0.28209479177387814 

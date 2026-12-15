@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from matplotlib.figure import Figure
 
-from pcseg.labels import CLASSES
+from pcseg.core.labels import CLASSES
 
 
 def data_root(exp):

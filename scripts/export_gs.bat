@@ -26,6 +26,6 @@ if not exist %EXP%\result (
     goto :eof
 )
 echo ===== %1 (%3) =====
-python -m pcseg.tools.export_pointcept --root %ROOT% --result %EXP%\result --merge %1_%3_full.ply --out %PREP%\%2\check_prep\pred_gs_%TAG%\%3\%1
-python -m pcseg.tools.export_metric --dataset %2 --root %ROOT% --result %EXP%\result --out %RES%\metric_gs_%TAG%\%3\%1
+python -m pcseg.results.export_pointcept --root %ROOT% --result %EXP%\result --merge %1_%3_full.ply --out %PREP%\%2\check_prep\pred_gs_%TAG%\%3\%1
+python -m pcseg.results.export_metric --dataset %2 --root %ROOT% --result %EXP%\result --out %RES%\metric_gs_%TAG%\%3\%1
 goto :eof

@@ -9,4 +9,4 @@ requires-python = ">=3.10"
 dependencies = ["numpy", "scipy", "pyyaml", "shapely>=2", "pyshp", "plyfile","open3d>=0.18", "matplotlib"]
 
 [tool.setuptools]
-packages = ["pcseg", "pcseg.tools"]
+packages = ["pcseg", "pcseg.io", "pcseg.core", "pcseg.prep", "pcseg.results"]

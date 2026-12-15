@@ -4,9 +4,9 @@ import json
 import numpy as np
 from scipy.spatial import cKDTree
 
-from .io_ply import open_ply
-from .labels import CLASS_TO_ID, IGNORE
-from .split import inside_region
+from pcseg.io.ply import open_ply
+from pcseg.core.labels import CLASS_TO_ID, IGNORE
+from pcseg.core.split import inside_region
 
 KEEP_FIELDS = ["red", "green", "blue", "nx", "ny", "nz"]
 

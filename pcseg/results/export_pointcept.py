@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pcseg.io_ply import write_ply
+from pcseg.io.ply import write_ply
 
 
 def scene_to_array(scene_dir, pred_file=None):

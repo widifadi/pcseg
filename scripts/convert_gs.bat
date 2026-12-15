@@ -13,7 +13,7 @@ goto :eof
 
 :run
 echo ===== %1 (%2) =====
-python -m pcseg.tools.gs_to_pointcept --dataset %1 --source %2
+python -m pcseg.prep.gs_to_pointcept --dataset %1 --source %2
 if errorlevel 1 goto :eof
-python -m pcseg.tools.add_normals --root %PREP%\%1\pointcept_3dgs_%2
+python -m pcseg.prep.add_normals --root %PREP%\%1\pointcept_3dgs_%2
 goto :eof

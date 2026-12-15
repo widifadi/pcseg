@@ -6,8 +6,8 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from pcseg.io_ply import write_ply
-from pcseg.labels import CLASS_TO_ID
+from pcseg.io.ply import write_ply
+from pcseg.core.labels import CLASS_TO_ID
 
 
 def collect(root, result_dirs):

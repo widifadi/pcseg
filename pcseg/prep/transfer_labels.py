@@ -5,10 +5,10 @@ from pathlib import Path
 
 import yaml
 
-from pcseg.io_ply import write_ply
-from pcseg.labels import label_summary
-from pcseg.transfer import load_gt, load_offset, transfer_labels, merge_gt
-from pcseg.split import load_region
+from pcseg.io.ply import write_ply
+from pcseg.core.labels import label_summary
+from pcseg.core.transfer import load_gt, load_offset, transfer_labels, merge_gt
+from pcseg.core.split import load_region
 
 
 def main():
