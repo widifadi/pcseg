@@ -10,8 +10,7 @@ from scipy.spatial import cKDTree
 from pcseg.io.ply import open_ply
 from pcseg.io.gaussians import gaussian_features
 from pcseg.core.transfer import load_gt, load_offset, nearest_labels
-from pcseg.core.split import inside_region, load_region, tile_indices, save_scene
-from pcseg.core.labels import label_summary
+from pcseg.core.split import inside_region, load_region, save_splits
 
 
 def main():
@@ -59,26 +58,14 @@ def main():
     is_train = inside_region(train, feats["coord"][:, 0], feats["coord"][:, 1])
     out = Path(cfg["out_dir"]) / f"pointcept_3dgs_{args.source}"
     shutil.rmtree(out, ignore_errors=True)  # stale scenes would be loaded too
-    tile = cfg.get("test_tile_size")
+    save_splits(
+        out,
+        f"{args.dataset}_3dgs_{args.source}",
+        feats,
+        is_train,
+        cfg.get("test_tile_size"),
+    )
 
-    for split, mask in (("train", is_train), ("test", ~is_train)):
-        print(f"{split}:")
-        label_summary(feats["segment"][mask])
-        sub = {k: v[mask] for k, v in feats.items()}
-        name = f"{args.dataset}_3dgs_{args.source}_{split}"
-        if split == "test" and tile:  # keep every splat: all of them are evaluated
-            for (
-                suffix,
-                idx,
-            ) in tile_indices(
-                sub["coord"][:, 0], sub["coord"][:, 1], tile, min_points=1
-            ):
-                save_scene(
-                    out / split / f"{name}_{suffix}",
-                    {k: v[idx] for k, v in sub.items()},
-                )
-        else:
-            save_scene(out / split / name, sub)
     print(f"saved -> {out}")
 
 

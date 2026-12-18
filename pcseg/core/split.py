@@ -6,6 +6,8 @@ import shapely
 from shapely.affinity import translate
 from shapely.geometry import Polygon, shape
 
+from pcseg.core.labels import label_summary
+
 
 def _as_polygon(geom):
     """Closed polylines to polygons, otherwise return as-is."""
@@ -64,3 +66,21 @@ def save_pointcept_scene(scene_dir, pts, blank_color=False):
         arrays["normal"] = np.column_stack([pts["nx"], pts["ny"], pts["nz"]]).astype(np.float32)
     arrays["segment"] = pts["label"].astype(np.int16)
     save_scene(scene_dir, arrays)
+
+
+def save_splits(out, name, arrays, is_train, tile_size=None):
+    """Save <out>/train (inside the train polygon) and <out>/test (the rest, tiled)."""
+    for split, mask in (("train", is_train), ("test", ~is_train)):
+        print(f"{split}:")
+        label_summary(arrays["segment"][mask])
+        sub = {k: v[mask] for k, v in arrays.items()}
+        if split == "test" and tile_size:  # keep every splat: all of them are evaluated
+            for suffix, idx in tile_indices(
+                sub["coord"][:, 0], sub["coord"][:, 1], tile_size, min_points=1
+            ):
+                save_scene(
+                    out / split / f"{name}_{split}_{suffix}",
+                    {k: v[idx] for k, v in sub.items()},
+                )
+        else:
+            save_scene(out / split / f"{name}_{split}", sub)
