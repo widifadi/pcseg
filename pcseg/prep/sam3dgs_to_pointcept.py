@@ -20,12 +20,12 @@ def main():
         description="SAM3DGS class models -> labeled Pointcept training scene."
     )
     ap.add_argument("--dataset", required=True)
-    ap.add_argument("--config", default="configs/dataset.yaml")
+    ap.add_argument("--config", default="configs/datasets.yaml")
     ap.add_argument(
         "--source", required=True, help="key under sam3dgs: in the config (lfs, ps)"
     )
     ap.add_argument(
-        "--min-opacity",
+        "--min_opacity",
         type=float,
         default=0.0,
         help="drop class-model splats below this sigmoid opacity (0 = B-raw, keep all)",
