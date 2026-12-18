@@ -25,7 +25,7 @@ def collect(root, result_dirs):
             if (
                 scene / "opacity.npy"
             ).exists():  # 3DGS scenes keep opacity for the metric filter
-                opas.append(np.load(scene / "opacity.npy"))
+                opas.append(np.load(scene / "opacity.npy").ravel())
             print(f"{scene.parent.name}/{name}: {len(preds[-1]):,d} pts")
     opa = np.concatenate(opas) if len(opas) == len(coords) else None
     return np.concatenate(coords), np.concatenate(preds), opa
@@ -63,7 +63,9 @@ def main():
         arr = np.empty(int(m.sum()), dtype=fields)
         arr["x"], arr["y"], arr["z"] = coord[m].T
         if opa is not None:
-            arr["opacity"] = opa[m]
+            o = np.clip(opa[m], 1e-6, 1 - 1e-6)
+            # back to the stored logit; metric-3d applies the sigmoid
+            arr["opacity"] = np.log(o / (1 - o))
         write_ply(out / f"{metric_name}.ply", arr)
         print(f"{out / metric_name}.ply ({len(arr):,d} pts, {cls})")
 

@@ -45,22 +45,22 @@ def tile_indices(x, y, tile_size, min_points=1000):
             yield f"x{k // ny:02d}_y{k % ny:02d}", idx
 
 
-def save_pointcept_scene(scene_dir, pts, blank_color=False):
-    """Save a point cloud scene in Pointcept format."""
+def save_scene(scene_dir, arrays):
+    """Save a Pointcept scene: one <key>.npy per array (coord, color, segment, ...)."""
     scene_dir.mkdir(parents=True, exist_ok=True)
+    for key, arr in arrays.items():
+        np.save(scene_dir / f"{key}.npy", arr)
+
+
+def save_pointcept_scene(scene_dir, pts, blank_color=False):
+    """Save a labeled point cloud (structured array) as a Pointcept scene."""
     names = pts.dtype.names
-    np.save(
-        scene_dir / "coord.npy",
-        np.column_stack([pts["x"], pts["y"], pts["z"]]).astype(np.float32),
-    )
+    arrays = {"coord": np.column_stack([pts["x"], pts["y"], pts["z"]]).astype(np.float32)}
     if "red" in names:
-        color = np.column_stack([pts["red"], pts["green"], pts["blue"]]).astype(np.uint8)
-        if blank_color:
-            color = np.zeros_like(color)
-        np.save(scene_dir / "color.npy", color)
+        arrays["color"] = np.column_stack([pts["red"], pts["green"], pts["blue"]]).astype(np.uint8)
+    if blank_color: # color encodes the class, or there is none (lidar)
+        arrays["color"] = np.zeros((len(pts), 3), np.uint8)
     if "nx" in names:
-        np.save(
-            scene_dir / "normal.npy",
-            np.column_stack([pts["nx"], pts["ny"], pts["nz"]]).astype(np.float32),
-        )
-    np.save(scene_dir / "segment.npy", pts["label"].astype(np.int16))
+        arrays["normal"] = np.column_stack([pts["nx"], pts["ny"], pts["nz"]]).astype(np.float32)
+    arrays["segment"] = pts["label"].astype(np.int16)
+    save_scene(scene_dir, arrays)

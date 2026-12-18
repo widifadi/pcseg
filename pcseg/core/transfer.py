@@ -34,6 +34,15 @@ def load_gt(gt_files, offset=None):
     return np.concatenate(xyz_all), np.concatenate(lab_all)
 
 
+def nearest_labels(tree, gt_lab, xyz, max_dist):
+    """Label of the nearest GT point within max_dist, else IGNORE."""
+    dist, idx = tree.query(xyz, distance_upper_bound=max_dist, workers=-1)
+    hit = np.isfinite(dist)
+    lab = np.full(len(xyz), IGNORE, dtype=np.int16)
+    lab[hit] = gt_lab[idx[hit]]
+    return lab
+
+
 def transfer_labels(
     full_path, offset, gt_xyz, gt_lab, max_dist, region, chunk=5_000_000
 ):
@@ -60,15 +69,12 @@ def transfer_labels(
         inside = inside_region(region, xyz[:, 0], xyz[:, 1])
         if inside.any():
             xyz, block = xyz[inside], block[inside]
-            dist, idx = tree.query(xyz, distance_upper_bound=max_dist, workers=-1)
-            hit = np.isfinite(dist)
 
             rec = np.empty(len(block), dtype=out_dtype)
             rec["x"], rec["y"], rec["z"] = xyz.T
             for f in fields:
                 rec[f] = block[f]
-            rec["label"] = IGNORE
-            rec["label"][hit] = gt_lab[idx[hit]]
+            rec["label"] = nearest_labels(tree, gt_lab, xyz, max_dist)
             parts.append(rec)
 
         done = min(start + chunk, len(full))
