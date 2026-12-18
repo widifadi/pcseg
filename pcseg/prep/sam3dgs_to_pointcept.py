@@ -22,7 +22,7 @@ def main():
     ap.add_argument("--dataset", required=True)
     ap.add_argument("--config", default="configs/dataset.yaml")
     ap.add_argument(
-        "--soruce", required=True, help="key under sam3dgs: in the config (lfs, ps)"
+        "--source", required=True, help="key under sam3dgs: in the config (lfs, ps)"
     )
     ap.add_argument(
         "--min-opacity",
